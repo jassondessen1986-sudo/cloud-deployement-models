@@ -1,0 +1,1715 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cloud Cybersecurity — Cloud Deployment Models | MRDU</title>
+    <meta name="description" content="Cloud Deployment Models: Public, Private, Hybrid, and Community Cloud — a presentation by MRDU CSE-F students.">
+
+    <!-- Google Fonts: DM Sans 400, 400i, 700, 700i -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,700;1,9..40,400;1,9..40,700&display=swap" rel="stylesheet">
+
+    <style>
+        /* ===========================================
+           CSS CUSTOM PROPERTIES — UBER DESIGN SYSTEM
+           =========================================== */
+        :root {
+            /* Near-black & off-white (not pure #000/#fff — real product tones) */
+            --bg-dark: #050505;
+            --bg-dark-card: #111111;
+            --bg-dark-elevated: #1a1a1a;
+            --bg-dark-subtle: #0d0d0d;
+
+            /* Text */
+            --text-on-dark: #f0f0f0;
+            --text-on-dark-muted: #888888;
+
+            /* Status accents (from reference) */
+            --green-go: #34d399;
+            --red-stop: #f87171;
+            --green-badge: #22c55e;
+            --blue-accent: #60a5fa;
+            --amber-accent: #fbbf24;
+
+            /* Typography */
+            --font-primary: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            --title-size: 96px;
+            --subtitle-size: 32px;
+            --body-size: 26px;
+            --small-size: 18px;
+            --badge-size: 14px;
+
+            /* Spacing */
+            --slide-padding: 80px;
+            --content-gap: 32px;
+
+            /* Animation */
+            --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+            --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+            --duration-normal: 0.6s;
+
+            /* Stage */
+            --stage-bg: #050505;
+            --slide-bg: #050505;
+        }
+
+        /* ===========================================
+           BASE RESET
+           =========================================== */
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        /* ===========================================
+           FIXED 16:9 STAGE: MANDATORY BASE STYLES
+           (viewport-base.css)
+           =========================================== */
+        html, body {
+            width: 100%; height: 100%; margin: 0; overflow: hidden;
+            background: var(--stage-bg, #000);
+            font-family: var(--font-primary);
+        }
+        .deck-viewport {
+            position: fixed; inset: 0; overflow: hidden;
+            background: var(--stage-bg, #000);
+        }
+        .deck-stage {
+            position: absolute; left: 0; top: 0;
+            width: 1920px; height: 1080px; overflow: hidden;
+            transform-origin: 0 0;
+            background: var(--slide-bg);
+        }
+        .slide {
+            position: absolute; inset: 0;
+            width: 1920px; height: 1080px; overflow: hidden;
+            visibility: hidden; opacity: 0; pointer-events: none;
+            background: var(--bg-dark);
+            transition: opacity 0.5s ease;
+        }
+        .slide.active, .slide.visible {
+            visibility: visible; opacity: 1; pointer-events: auto; z-index: 1;
+        }
+        img, video, canvas, svg { max-width: 100%; max-height: 100%; }
+
+        @media print {
+            html, body { width: 1920px; height: auto; overflow: visible; background: #fff; }
+            .deck-viewport { position: static; overflow: visible; background: #fff; }
+            .deck-stage { position: static; width: auto; height: auto; transform: none !important; background: none; }
+            .slide { position: relative; display: block !important; visibility: visible !important; opacity: 1 !important; pointer-events: auto !important; width: 1920px; height: 1080px; break-after: page; page-break-after: always; }
+            .slide:last-child { break-after: auto; page-break-after: auto; }
+            .deck-nav { display: none !important; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.2s !important; }
+        }
+
+        /* ===========================================
+           REVEAL ANIMATIONS (enhanced)
+           =========================================== */
+        .reveal {
+            opacity: 0; transform: translateY(30px);
+            transition: opacity 0.7s var(--ease-out-expo),
+                        transform 0.7s var(--ease-out-expo);
+        }
+        .slide.visible .reveal { opacity: 1; transform: translateY(0); }
+        .reveal:nth-child(1) { transition-delay: 0.08s; }
+        .reveal:nth-child(2) { transition-delay: 0.18s; }
+        .reveal:nth-child(3) { transition-delay: 0.3s; }
+        .reveal:nth-child(4) { transition-delay: 0.42s; }
+        .reveal:nth-child(5) { transition-delay: 0.54s; }
+        .reveal:nth-child(6) { transition-delay: 0.66s; }
+        .reveal:nth-child(7) { transition-delay: 0.78s; }
+
+        /* Scale-in variant */
+        .reveal-scale {
+            opacity: 0; transform: scale(0.85);
+            transition: opacity 0.7s var(--ease-out-expo),
+                        transform 0.7s var(--ease-spring);
+        }
+        .slide.visible .reveal-scale { opacity: 1; transform: scale(1); }
+
+        /* Slide-from-left variant */
+        .reveal-left {
+            opacity: 0; transform: translateX(-40px);
+            transition: opacity 0.7s var(--ease-out-expo),
+                        transform 0.7s var(--ease-out-expo);
+        }
+        .slide.visible .reveal-left { opacity: 1; transform: translateX(0); }
+
+        /* Blur-in variant */
+        .reveal-blur {
+            opacity: 0; filter: blur(12px); transform: scale(1.05);
+            transition: opacity 0.8s var(--ease-out-expo),
+                        filter 0.8s var(--ease-out-expo),
+                        transform 0.8s var(--ease-out-expo);
+        }
+        .slide.visible .reveal-blur { opacity: 1; filter: blur(0); transform: scale(1); }
+
+        /* ===========================================
+           NOISE TEXTURE OVERLAY (SVG-based grain)
+           =========================================== */
+        .noise-overlay::after {
+            content: '';
+            position: absolute; inset: 0;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+            background-repeat: repeat;
+            background-size: 256px 256px;
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.5;
+        }
+
+        /* ===========================================
+           GRID BACKGROUND TEXTURE (SVG map-line style)
+           =========================================== */
+        .grid-bg::before {
+            content: '';
+            position: absolute; inset: 0;
+            background-image:
+                linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+            background-size: 60px 60px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Subtle radial glow backgrounds for variety */
+        .glow-tl::before {
+            content: '';
+            position: absolute; inset: 0;
+            background: radial-gradient(ellipse at 10% 20%, rgba(52, 211, 153, 0.04) 0%, transparent 50%);
+            pointer-events: none; z-index: 0;
+        }
+        .glow-br::before {
+            content: '';
+            position: absolute; inset: 0;
+            background: radial-gradient(ellipse at 90% 80%, rgba(96, 165, 250, 0.04) 0%, transparent 50%);
+            pointer-events: none; z-index: 0;
+        }
+        .glow-center::before {
+            content: '';
+            position: absolute; inset: 0;
+            background: radial-gradient(ellipse at 50% 50%, rgba(255, 255, 255, 0.02) 0%, transparent 60%);
+            pointer-events: none; z-index: 0;
+        }
+
+        /* ===========================================
+           WORDMARK
+           =========================================== */
+        .wordmark {
+            position: absolute;
+            top: 36px; left: var(--slide-padding);
+            font-family: var(--font-primary);
+            font-weight: 700; font-size: 22px;
+            letter-spacing: 0.08em;
+            color: var(--text-on-dark);
+            z-index: 10;
+        }
+
+        /* ===========================================
+           SLIDE COUNTER (bottom-right)
+           =========================================== */
+        .slide-counter {
+            position: absolute;
+            bottom: 36px; right: var(--slide-padding);
+            font-family: var(--font-primary);
+            font-weight: 400; font-size: 16px;
+            letter-spacing: 0.04em;
+            color: var(--text-on-dark-muted);
+            z-index: 10;
+        }
+
+        /* ===========================================
+           PILL BADGE
+           =========================================== */
+        .pill-badge {
+            display: inline-flex; align-items: center; gap: 8px;
+            padding: 8px 20px;
+            border-radius: 999px;
+            font-family: var(--font-primary);
+            font-weight: 700; font-size: var(--badge-size);
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            background: var(--bg-dark-elevated);
+            color: var(--text-on-dark);
+            border: 1px solid rgba(255,255,255,0.08);
+        }
+        .pill-badge .dot {
+            width: 8px; height: 8px; border-radius: 50%;
+            background: var(--green-badge);
+            flex-shrink: 0;
+            animation: dotBlink 2s ease-in-out infinite;
+        }
+        @keyframes dotBlink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+
+        /* ===========================================
+           PRESENTER TAG
+           =========================================== */
+        .presenter-tag {
+            display: inline-flex; align-items: center; gap: 8px;
+            padding: 6px 16px;
+            border-radius: 999px;
+            font-family: var(--font-primary);
+            font-weight: 700; font-size: 13px;
+            letter-spacing: 0.03em;
+            z-index: 10;
+        }
+        .presenter-prominent {
+            background: rgba(255,255,255,0.08);
+            color: var(--text-on-dark);
+            border: 1px solid rgba(255,255,255,0.12);
+            font-size: 14px;
+            padding: 8px 20px;
+        }
+        .presenter-quiet {
+            background: transparent;
+            color: var(--text-on-dark-muted);
+            border: 1px solid rgba(255,255,255,0.06);
+            font-size: 12px;
+            padding: 5px 14px;
+        }
+
+        /* ===========================================
+           SECTION LABEL (dashed line + caps)
+           =========================================== */
+        .section-label {
+            display: flex; align-items: center; gap: 16px;
+            font-family: var(--font-primary);
+            font-weight: 700; font-size: 14px;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            color: var(--text-on-dark-muted);
+        }
+        .section-label::before {
+            content: '';
+            width: 40px; height: 2px;
+            background: var(--text-on-dark-muted);
+        }
+
+        /* ===========================================
+           HEADLINE TYPOGRAPHY
+           =========================================== */
+        .hero-headline {
+            font-family: var(--font-primary);
+            font-weight: 700;
+            font-size: var(--title-size);
+            line-height: 1.05;
+            letter-spacing: -0.03em;
+            color: var(--text-on-dark);
+        }
+        .hero-headline em {
+            font-style: italic;
+            font-weight: 400;
+        }
+        .sub-headline {
+            font-family: var(--font-primary);
+            font-weight: 400;
+            font-size: var(--subtitle-size);
+            line-height: 1.5;
+        }
+
+        /* ===========================================
+           BULLET LIST
+           =========================================== */
+        .bullet-list {
+            list-style: none; padding: 0;
+        }
+        .bullet-list li {
+            display: flex; align-items: flex-start; gap: 16px;
+            font-family: var(--font-primary);
+            font-weight: 400; font-size: 22px;
+            line-height: 1.6;
+            padding: 12px 0;
+            color: var(--text-on-dark);
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+        }
+        .bullet-list li::before {
+            content: '';
+            flex-shrink: 0;
+            width: 8px; height: 8px;
+            margin-top: 10px;
+            border-radius: 50%;
+            background: var(--text-on-dark-muted);
+        }
+
+        /* ===========================================
+           NUMBERED CARDS (01, 02, 03 style)
+           =========================================== */
+        .card-row {
+            display: flex; gap: 24px;
+        }
+        .num-card {
+            flex: 1;
+            padding: 32px;
+            border-radius: 16px;
+            position: relative;
+            min-height: 220px;
+            background: var(--bg-dark-card);
+            border: 1px solid rgba(255,255,255,0.06);
+            transition: border-color 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .num-card:hover {
+            border-color: rgba(255,255,255,0.15);
+            transform: translateY(-4px);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+        }
+        .card-number {
+            position: absolute;
+            top: 20px; right: 24px;
+            font-family: var(--font-primary);
+            font-weight: 400; font-size: 14px;
+            color: var(--text-on-dark-muted);
+            opacity: 0.4;
+        }
+        .card-icon {
+            width: 48px; height: 48px;
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            margin-bottom: 20px;
+            background: var(--bg-dark-elevated);
+        }
+        .card-icon svg { width: 22px; height: 22px; }
+        .card-title {
+            font-family: var(--font-primary);
+            font-weight: 700; font-size: 22px;
+            margin-bottom: 10px;
+            color: var(--text-on-dark);
+        }
+        .card-desc {
+            font-family: var(--font-primary);
+            font-weight: 400; font-size: 16px;
+            line-height: 1.5;
+            color: var(--text-on-dark);
+            opacity: 0.55;
+        }
+
+        /* ===========================================
+           SPLIT CARD (Provider/You two-column)
+           =========================================== */
+        .split-card {
+            display: flex;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.08);
+        }
+        .split-half {
+            flex: 1;
+            padding: 32px;
+        }
+        .split-half h4 {
+            font-family: var(--font-primary);
+            font-weight: 700; font-size: 18px;
+            margin-bottom: 16px;
+        }
+        .split-half ul { list-style: none; padding: 0; }
+        .split-half ul li {
+            font-family: var(--font-primary);
+            font-weight: 400; font-size: 16px;
+            line-height: 1.7; padding: 4px 0; opacity: 0.8;
+        }
+
+        /* ===========================================
+           INTRO TABLE
+           =========================================== */
+        .info-table {
+            border-collapse: collapse; width: 100%;
+        }
+        .info-table th, .info-table td {
+            font-family: var(--font-primary);
+            text-align: left;
+            padding: 12px 20px;
+            font-size: 17px;
+        }
+        .info-table th {
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            font-size: 13px;
+            padding-bottom: 12px;
+            color: var(--text-on-dark-muted);
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        .info-table td {
+            color: var(--text-on-dark);
+            border-bottom: 1px solid rgba(255,255,255,0.04);
+        }
+
+        /* ===========================================
+           ICON ROW
+           =========================================== */
+        .icon-row {
+            display: flex; gap: 20px; align-items: center; flex-wrap: wrap;
+        }
+        .icon-badge {
+            display: flex; align-items: center; gap: 10px;
+            padding: 10px 20px;
+            border-radius: 12px;
+            font-family: var(--font-primary);
+            font-weight: 700; font-size: 16px;
+            background: var(--bg-dark-card);
+            color: var(--text-on-dark);
+            border: 1px solid rgba(255,255,255,0.06);
+            transition: border-color 0.3s ease, transform 0.2s ease;
+        }
+        .icon-badge:hover {
+            border-color: rgba(255,255,255,0.15);
+            transform: translateX(4px);
+        }
+        .icon-badge svg { width: 22px; height: 22px; }
+
+        /* ===========================================
+           SLIDE LAYOUTS
+           =========================================== */
+        .slide-inner {
+            position: relative;
+            width: 100%; height: 100%;
+            padding: var(--slide-padding);
+            z-index: 1;
+        }
+        .two-col {
+            display: flex; gap: 60px; height: 100%;
+        }
+        .col-left { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+        .col-right { flex: 1; display: flex; align-items: center; justify-content: center; }
+
+        /* ===========================================
+           LUCIDE-STYLE ICONS (inline SVG)
+           =========================================== */
+        .icon-svg {
+            stroke: currentColor;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            fill: none;
+        }
+
+        /* ===========================================
+           NAVIGATION (bottom-center arrows)
+           =========================================== */
+        .deck-nav {
+            position: absolute;
+            bottom: 32px; left: 50%;
+            transform: translateX(-50%);
+            display: flex; gap: 8px;
+            z-index: 100;
+        }
+        .nav-btn {
+            width: 44px; height: 44px;
+            border-radius: 50%;
+            border: none;
+            background: var(--text-on-dark);
+            color: var(--bg-dark);
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 18px;
+        }
+        .nav-btn:hover { background: #ccc; transform: scale(1.1); }
+
+        /* ===========================================
+           ANIMATED VISUALS — ENHANCED
+           =========================================== */
+
+        /* --- Shared keyframes --- */
+        @keyframes dashMove { to { stroke-dashoffset: -56; } }
+        @keyframes dashMoveSlow { to { stroke-dashoffset: -80; } }
+        @keyframes nodePulse {
+            0%, 100% { transform: scale(1); opacity: 0.7; box-shadow: 0 0 0 0 rgba(255,255,255,0); }
+            50% { transform: scale(1.2); opacity: 1; box-shadow: 0 0 20px 4px rgba(255,255,255,0.06); }
+        }
+        @keyframes nodeGlow {
+            0%, 100% { box-shadow: 0 0 8px 2px rgba(52,211,153,0); }
+            50% { box-shadow: 0 0 20px 6px rgba(52,211,153,0.15); }
+        }
+        @keyframes floatY {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+        @keyframes rotSlow {
+            from { transform: translate(-50%, -50%) rotate(0deg); }
+            to { transform: translate(-50%, -50%) rotate(360deg); }
+        }
+        @keyframes borderPulse {
+            0%, 100% { border-color: rgba(255,255,255,0.08); box-shadow: 0 0 0 0 rgba(255,255,255,0); }
+            50% { border-color: rgba(255,255,255,0.25); box-shadow: 0 0 40px 8px rgba(255,255,255,0.03); }
+        }
+        @keyframes lockGlow {
+            0%, 100% { filter: drop-shadow(0 0 0 rgba(248,113,113,0)); }
+            50% { filter: drop-shadow(0 0 8px rgba(248,113,113,0.3)); }
+        }
+        @keyframes bridgePulse { 0% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: -40; } }
+        @keyframes orbitPulse {
+            0%, 100% { opacity: 0.6; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.12); }
+        }
+        @keyframes ripple {
+            0% { transform: translate(-50%, -50%) scale(0.8); opacity: 0.3; }
+            100% { transform: translate(-50%, -50%) scale(2.5); opacity: 0; }
+        }
+        @keyframes scanLine {
+            0% { top: 0; opacity: 0; }
+            10% { opacity: 0.5; }
+            90% { opacity: 0.5; }
+            100% { top: 100%; opacity: 0; }
+        }
+
+        /* --- Public Cloud --- */
+        .anim-public-cloud {
+            position: relative; width: 100%; height: 100%;
+        }
+        .anim-public-cloud .central-cloud {
+            position: absolute; top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            width: 100px; height: 100px;
+            border-radius: 50%;
+            background: var(--bg-dark-elevated);
+            border: 2px solid rgba(255,255,255,0.15);
+            display: flex; align-items: center; justify-content: center;
+            animation: nodeGlow 3s ease-in-out infinite;
+        }
+        .anim-public-cloud .central-cloud::after {
+            content: '';
+            position: absolute; inset: -20px;
+            border: 1px solid rgba(255,255,255,0.04);
+            border-radius: 50%;
+            animation: ripple 3s ease-out infinite;
+        }
+        .anim-public-cloud .orbit-ring {
+            position: absolute; top: 50%; left: 50%;
+            border: 1px dashed rgba(255,255,255,0.05);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+        .anim-public-cloud .client-node {
+            position: absolute;
+            width: 36px; height: 36px;
+            border-radius: 50%;
+            background: var(--bg-dark-elevated);
+            border: 2px solid rgba(255,255,255,0.2);
+            animation: nodePulse 3s ease-in-out infinite;
+        }
+        .anim-public-cloud .client-node:nth-child(odd) { animation-delay: 0.4s; }
+        .anim-public-cloud .client-node:nth-child(even) { animation-delay: 1.2s; }
+        .anim-public-cloud .dash-line {
+            stroke: rgba(255,255,255,0.2);
+            stroke-width: 2;
+            stroke-dasharray: 8 6;
+            fill: none;
+            animation: dashMove 1.8s linear infinite;
+        }
+
+        /* --- Private Cloud --- */
+        .anim-private-cloud {
+            position: relative; width: 100%; height: 100%;
+        }
+        .private-boundary {
+            position: absolute; top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            width: 280px; height: 280px;
+            border: 2px dashed rgba(255,255,255,0.12);
+            border-radius: 24px;
+            animation: borderPulse 4s ease-in-out infinite;
+        }
+        .private-boundary::before {
+            content: '';
+            position: absolute; inset: -16px;
+            border: 1px solid rgba(255,255,255,0.03);
+            border-radius: 32px;
+        }
+        /* Scan line effect */
+        .private-boundary::after {
+            content: '';
+            position: absolute; left: 0; width: 100%; height: 2px;
+            background: linear-gradient(90deg, transparent, rgba(248,113,113,0.2), transparent);
+            animation: scanLine 4s ease-in-out infinite;
+        }
+        .private-inner-node {
+            position: absolute;
+            width: 30px; height: 30px;
+            border-radius: 50%;
+            background: var(--bg-dark-elevated);
+            border: 2px solid rgba(255,255,255,0.2);
+        }
+        .private-lock {
+            position: absolute; top: 12px; right: 12px;
+            animation: lockGlow 3s ease-in-out infinite;
+        }
+
+        /* --- Hybrid Cloud --- */
+        .anim-hybrid-cloud {
+            position: relative; width: 100%; height: 100%;
+        }
+        .hybrid-node {
+            position: absolute;
+            width: 120px; height: 120px;
+            border-radius: 16px;
+            display: flex; align-items: center; justify-content: center; flex-direction: column;
+            font-family: var(--font-primary);
+            font-weight: 700; font-size: 14px;
+            letter-spacing: 0.05em;
+            transition: box-shadow 0.3s ease;
+        }
+
+        /* --- Community Cloud --- */
+        .anim-community-cloud {
+            position: relative; width: 100%; height: 100%;
+        }
+
+        /* ===========================================
+           THANK YOU SLIDE
+           =========================================== */
+        .thankyou-center {
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            height: 100%; text-align: center;
+        }
+
+        /* ===========================================
+           FLOATING PARTICLES (canvas-free CSS particles)
+           =========================================== */
+        .particle {
+            position: absolute;
+            width: 3px; height: 3px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.08);
+            pointer-events: none;
+            z-index: 0;
+        }
+        @keyframes particleFloat1 { 0%{transform:translate(0,0);opacity:0} 20%{opacity:0.6} 80%{opacity:0.6} 100%{transform:translate(60px,-120px);opacity:0} }
+        @keyframes particleFloat2 { 0%{transform:translate(0,0);opacity:0} 20%{opacity:0.4} 80%{opacity:0.4} 100%{transform:translate(-40px,-100px);opacity:0} }
+        @keyframes particleFloat3 { 0%{transform:translate(0,0);opacity:0} 20%{opacity:0.5} 80%{opacity:0.5} 100%{transform:translate(30px,-80px);opacity:0} }
+    </style>
+</head>
+<body>
+    <div class="deck-viewport">
+        <main class="deck-stage" id="deckStage">
+
+            <!-- =====================================================
+                 SLIDE 1 — TITLE / INTRO
+                 ===================================================== -->
+            <section class="slide active noise-overlay grid-bg" id="slide-1">
+                <div class="wordmark">MRDU</div>
+                <div class="slide-counter" data-slide="1">01 / 19</div>
+                <!-- Floating particles -->
+                <div class="particle" style="top:20%;left:70%;animation:particleFloat1 6s ease-in-out infinite;"></div>
+                <div class="particle" style="top:60%;left:85%;animation:particleFloat2 8s ease-in-out 1s infinite;"></div>
+                <div class="particle" style="top:40%;left:30%;animation:particleFloat3 7s ease-in-out 2s infinite;"></div>
+                <div class="slide-inner">
+                    <div class="two-col">
+                        <div class="col-left" style="justify-content: center; gap: 28px;">
+                            <div class="pill-badge reveal" style="align-self: flex-start;">
+                                <span class="dot"></span>
+                                Cloud Security · Presentation
+                            </div>
+                            <h1 class="hero-headline reveal" style="font-size: 88px;">
+                                Cloud<br>Cybersecurity
+                            </h1>
+                            <p class="sub-headline reveal" style="color: var(--text-on-dark-muted); font-style: italic; font-size: 30px;">
+                                Understanding Cloud Deployment Models
+                            </p>
+                            <p class="reveal" style="color: var(--text-on-dark-muted); font-size: 18px; letter-spacing: 0.08em;">
+                                Public · Private · Hybrid · Community
+                            </p>
+                        </div>
+                        <div class="col-right" style="align-items: center; padding-top: 60px;">
+                            <table class="info-table reveal" style="max-width: 520px;">
+                                <thead>
+                                    <tr>
+                                        <th>Roll No</th>
+                                        <th>Name</th>
+                                        <th>Sec</th>
+                                        <th>Topic</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr><td>25EU05R0455</td><td>Akyarapu Gireeshma</td><td>CSE-F</td><td>Public</td></tr>
+                                    <tr><td>25EU05R0456</td><td>Anugu Ruchinitha</td><td>CSE-F</td><td>Private</td></tr>
+                                    <tr><td>25EU05R0457</td><td>Anugula Harika</td><td>CSE-F</td><td>Hybrid</td></tr>
+                                    <tr><td>25EU05R0458</td><td>Arala Ruthvika</td><td>CSE-F</td><td>Community</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- =====================================================
+                 SLIDE 2 — CLOUD DEPLOYMENT MODELS: INTRODUCTION
+                 ===================================================== -->
+            <section class="slide noise-overlay glow-center" id="slide-2">
+                <div class="wordmark">MRDU</div>
+                <div class="slide-counter" data-slide="2">02 / 19</div>
+                <div class="particle" style="top:25%;left:75%;animation:particleFloat1 7s ease-in-out infinite;"></div>
+                <div class="particle" style="top:65%;left:15%;animation:particleFloat2 9s ease-in-out 1.5s infinite;"></div>
+                <div class="slide-inner" style="display: flex; flex-direction: column; justify-content: center; gap: 36px;">
+                    <div class="section-label reveal">Cloud Deployment Models</div>
+                    <h1 class="hero-headline reveal" style="font-size: 74px;">
+                        Four Models,<br>One <em>Cloud.</em>
+                    </h1>
+                    <p class="sub-headline reveal" style="color: var(--text-on-dark-muted); font-size: 22px; max-width: 700px; line-height: 1.6;">
+                        A cloud deployment model defines how cloud infrastructure is built, managed, and accessed. Each model offers a different balance of control, cost, scalability, and security — shaped by who owns it, who uses it, and how it is operated.
+                    </p>
+                    <div class="card-row reveal-scale" style="margin-top: 8px;">
+                        <div class="num-card">
+                            <span class="card-number">01</span>
+                            <div class="card-icon">
+                                <svg width="22" height="22" viewBox="0 0 24 24" class="icon-svg" style="color: var(--green-go);">
+                                    <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/>
+                                </svg>
+                            </div>
+                            <div class="card-title">Public Cloud</div>
+                            <div class="card-desc">Open, multi-tenant infrastructure operated by a third-party provider over the internet</div>
+                        </div>
+                        <div class="num-card">
+                            <span class="card-number">02</span>
+                            <div class="card-icon">
+                                <svg width="22" height="22" viewBox="0 0 24 24" class="icon-svg" style="color: var(--red-stop);">
+                                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                                </svg>
+                            </div>
+                            <div class="card-title">Private Cloud</div>
+                            <div class="card-desc">Dedicated, single-tenant infrastructure used exclusively by one organization</div>
+                        </div>
+                        <div class="num-card">
+                            <span class="card-number">03</span>
+                            <div class="card-icon">
+                                <svg width="22" height="22" viewBox="0 0 24 24" class="icon-svg" style="color: var(--blue-accent);">
+                                    <polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/>
+                                </svg>
+                            </div>
+                            <div class="card-title">Hybrid Cloud</div>
+                            <div class="card-desc">A combination of public and private, connected through orchestration and APIs</div>
+                        </div>
+                        <div class="num-card">
+                            <span class="card-number">04</span>
+                            <div class="card-icon">
+                                <svg width="22" height="22" viewBox="0 0 24 24" class="icon-svg" style="color: var(--amber-accent);">
+                                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                                </svg>
+                            </div>
+                            <div class="card-title">Community Cloud</div>
+                            <div class="card-desc">Shared infrastructure for organizations with common compliance or security needs</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- =====================================================
+                 SLIDE 3 — PUBLIC CLOUD: OVERVIEW [ANIMATED]
+                 ===================================================== -->
+            <section class="slide noise-overlay grid-bg" id="slide-3">
+                <div class="wordmark">MRDU</div>
+                <div class="slide-counter" data-slide="3">03 / 19</div>
+                <div class="slide-inner">
+                    <div class="two-col">
+                        <div class="col-left" style="gap: 24px;">
+                            <div class="section-label reveal">Public Cloud</div>
+                            <h1 class="hero-headline reveal" style="font-size: 82px;">
+                                Public<br><em>Cloud</em>
+                            </h1>
+                            <ul class="bullet-list reveal" style="margin-top: 16px;">
+                                <li>Infrastructure owned &amp; operated by a third-party provider, delivered over the public internet</li>
+                                <li>Resources shared across many customers in a multi-tenant model</li>
+                                <li>No hardware ownership or maintenance burden on the user</li>
+                                <li>On-demand, pay-as-you-go access to computing resources</li>
+                            </ul>
+                            <div class="presenter-tag presenter-prominent reveal" style="margin-top: 16px; align-self: flex-start;">
+                                Presented by Akyarapu Gireeshma · 25EU05R0455
+                            </div>
+                        </div>
+                        <div class="col-right">
+                            <div class="anim-public-cloud" id="publicCloudAnim">
+                                <!-- Orbit rings -->
+                                <div class="orbit-ring" style="width: 200px; height: 200px; margin-left: -100px; margin-top: -100px;"></div>
+                                <div class="orbit-ring" style="width: 320px; height: 320px; margin-left: -160px; margin-top: -160px;"></div>
+                                <svg width="400" height="400" viewBox="0 0 400 400" style="position: absolute; inset: 0;">
+                                    <line class="dash-line" x1="80" y1="80" x2="200" y2="200"/>
+                                    <line class="dash-line" x1="320" y1="80" x2="200" y2="200" style="animation-delay: 0.3s"/>
+                                    <line class="dash-line" x1="80" y1="320" x2="200" y2="200" style="animation-delay: 0.6s"/>
+                                    <line class="dash-line" x1="320" y1="320" x2="200" y2="200" style="animation-delay: 0.9s"/>
+                                    <line class="dash-line" x1="200" y1="50" x2="200" y2="200" style="animation-delay: 1.2s"/>
+                                    <line class="dash-line" x1="200" y1="350" x2="200" y2="200" style="animation-delay: 1.5s"/>
+                                    <!-- Travelling data dots -->
+                                    <circle r="3" fill="var(--green-go)" opacity="0.8"><animateMotion dur="2.5s" repeatCount="indefinite" path="M80,80 L200,200"/></circle>
+                                    <circle r="3" fill="var(--blue-accent)" opacity="0.7"><animateMotion dur="3s" repeatCount="indefinite" path="M320,80 L200,200"/></circle>
+                                    <circle r="3" fill="var(--green-go)" opacity="0.8"><animateMotion dur="2.8s" repeatCount="indefinite" path="M80,320 L200,200"/></circle>
+                                    <circle r="3" fill="var(--blue-accent)" opacity="0.7"><animateMotion dur="3.2s" repeatCount="indefinite" path="M320,320 L200,200"/></circle>
+                                </svg>
+                                <div class="client-node" style="top: 60px; left: 60px;"></div>
+                                <div class="client-node" style="top: 60px; right: 60px;"></div>
+                                <div class="client-node" style="bottom: 60px; left: 60px;"></div>
+                                <div class="client-node" style="bottom: 60px; right: 60px;"></div>
+                                <div class="client-node" style="top: 30px; left: 50%; margin-left: -18px;"></div>
+                                <div class="client-node" style="bottom: 30px; left: 50%; margin-left: -18px;"></div>
+                                <div class="central-cloud">
+                                    <svg width="40" height="40" viewBox="0 0 24 24" class="icon-svg" style="color: var(--text-on-dark-muted);">
+                                        <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/>
+                                    </svg>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- =====================================================
+                 SLIDE 3 — PUBLIC CLOUD: KEY CHARACTERISTICS
+                 ===================================================== -->
+            <section class="slide noise-overlay glow-tl" id="slide-3">
+                <div class="wordmark">MRDU</div>
+                <div class="slide-counter" data-slide="4">04 / 19</div>
+                <div class="slide-inner" style="display: flex; flex-direction: column; justify-content: center; gap: 40px;">
+                    <div class="section-label reveal">Public Cloud</div>
+                    <h1 class="hero-headline reveal" style="font-size: 74px;">
+                        Why Organizations<br><em>Choose It</em>
+                    </h1>
+                    <div class="card-row reveal-scale" style="margin-top: 16px;">
+                        <div class="num-card">
+                            <span class="card-number">01</span>
+                            <div class="card-icon">
+                                <svg width="22" height="22" viewBox="0 0 24 24" class="icon-svg" style="color: var(--green-go);">
+                                    <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+                                </svg>
+                            </div>
+                            <div class="card-title">Elastic Scalability</div>
+                            <div class="card-desc">Scale up or down instantly with demand — no capacity planning needed</div>
+                        </div>
+                        <div class="num-card">
+                            <span class="card-number">02</span>
+                            <div class="card-icon">
+                                <svg width="22" height="22" viewBox="0 0 24 24" class="icon-svg" style="color: var(--green-go);">
+                                    <line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+                                </svg>
+                            </div>
+                            <div class="card-title">Cost Efficiency</div>
+                            <div class="card-desc">No upfront capital investment — pure operational expense model</div>
+                        </div>
+                        <div class="num-card">
+                            <span class="card-number">03</span>
+                            <div class="card-icon">
+                                <svg width="22" height="22" viewBox="0 0 24 24" class="icon-svg" style="color: var(--green-go);">
+                                    <circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+                                </svg>
+                            </div>
+                            <div class="card-title">Global Availability</div>
+                            <div class="card-desc">High availability across worldwide data center regions with broad service catalog</div>
+                        </div>
+                    </div>
+                    <div class="presenter-tag presenter-quiet reveal" style="align-self: flex-start; margin-top: 8px;">
+                        Akyarapu Gireeshma · Public Cloud
+                    </div>
+                </div>
+            </section>
+
+            <!-- =====================================================
+                 SLIDE 4 — PUBLIC CLOUD: USE CASES
+                 ===================================================== -->
+            <section class="slide noise-overlay glow-br" id="slide-4">
+                <div class="wordmark">MRDU</div>
+                <div class="slide-counter" data-slide="5">05 / 19</div>
+                <div class="slide-inner">
+                    <div class="two-col">
+                        <div class="col-left" style="gap: 24px;">
+                            <div class="section-label reveal">Public Cloud</div>
+                            <h1 class="hero-headline reveal" style="font-size: 74px;">
+                                Where It's<br><em>Used</em>
+                            </h1>
+                            <ul class="bullet-list reveal" style="margin-top: 12px;">
+                                <li>Startups &amp; SaaS products needing rapid scale without upfront infrastructure</li>
+                                <li>Websites and apps with unpredictable or seasonal traffic patterns</li>
+                                <li>Big data analytics and development/test environments</li>
+                            </ul>
+                        </div>
+                        <div class="col-right" style="flex-direction: column; gap: 16px;">
+                            <div class="icon-row reveal-left" style="flex-direction: column; gap: 16px; align-items: stretch; transition-delay: 0.2s;">
+                                <div class="icon-badge" style="padding: 16px 24px;">
+                                    <svg width="28" height="28" viewBox="0 0 24 24" class="icon-svg" style="color: #ff9900;"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>
+                                    <span style="font-size: 20px;">Amazon Web Services</span>
+                                </div>
+                                <div class="icon-badge" style="padding: 16px 24px;">
+                                    <svg width="28" height="28" viewBox="0 0 24 24" class="icon-svg" style="color: #00a4ef;"><rect x="3" y="3" width="8" height="8"/><rect x="13" y="3" width="8" height="8"/><rect x="3" y="13" width="8" height="8"/><rect x="13" y="13" width="8" height="8"/></svg>
+                                    <span style="font-size: 20px;">Microsoft Azure</span>
+                                </div>
+                                <div class="icon-badge" style="padding: 16px 24px;">
+                                    <svg width="28" height="28" viewBox="0 0 24 24" class="icon-svg" style="color: #4285f4;"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                                    <span style="font-size: 20px;">Google Cloud</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="presenter-tag presenter-quiet" style="position: absolute; bottom: 36px; left: var(--slide-padding); z-index: 10;">
+                    Akyarapu Gireeshma · Public Cloud
+                </div>
+            </section>
+
+            <!-- =====================================================
+                 SLIDE 5 — PUBLIC CLOUD: SECURITY
+                 ===================================================== -->
+            <section class="slide noise-overlay glow-center" id="slide-5">
+                <div class="wordmark">MRDU</div>
+                <div class="slide-counter" data-slide="6">06 / 19</div>
+                <div class="slide-inner">
+                    <div class="two-col">
+                        <div class="col-left" style="gap: 24px;">
+                            <div class="section-label reveal">Public Cloud</div>
+                            <h1 class="hero-headline reveal" style="font-size: 74px;">
+                                The Security<br><em>Trade-off</em>
+                            </h1>
+                            <ul class="bullet-list reveal" style="margin-top: 12px;">
+                                <li>Shared responsibility model — provider secures infrastructure, customer secures data and access</li>
+                                <li>Multi-tenancy risk — isolation between customers is critical</li>
+                                <li>Reduced direct control over physical infrastructure</li>
+                                <li>Strong reliance on IAM, encryption, and provider compliance certifications</li>
+                            </ul>
+                        </div>
+                        <div class="col-right">
+                            <div class="split-card reveal-scale" style="width: 100%; max-width: 440px;">
+                                <div class="split-half" style="background: var(--bg-dark-elevated); color: var(--text-on-dark);">
+                                    <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 16px;">
+                                        <svg width="24" height="24" viewBox="0 0 24 24" class="icon-svg" style="color: var(--green-go);">
+                                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                                        </svg>
+                                        <h4 style="margin: 0; font-size: 16px; color: var(--text-on-dark);">Provider Secures</h4>
+                                    </div>
+                                    <ul style="list-style: none; padding: 0;">
+                                        <li style="font-size: 15px; padding: 4px 0; opacity: 0.8; line-height: 1.6; color: var(--text-on-dark);">Physical data centers</li>
+                                        <li style="font-size: 15px; padding: 4px 0; opacity: 0.8; line-height: 1.6; color: var(--text-on-dark);">Network infrastructure</li>
+                                        <li style="font-size: 15px; padding: 4px 0; opacity: 0.8; line-height: 1.6; color: var(--text-on-dark);">Hypervisor layer</li>
+                                    </ul>
+                                </div>
+                                <div class="split-half" style="background: var(--bg-dark-card); color: var(--text-on-dark); border-left: 1px solid rgba(255,255,255,0.06);">
+                                    <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 16px;">
+                                        <svg width="24" height="24" viewBox="0 0 24 24" class="icon-svg" style="color: var(--red-stop);">
+                                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                                        </svg>
+                                        <h4 style="margin: 0; font-size: 16px; color: var(--text-on-dark);">You Secure</h4>
+                                    </div>
+                                    <ul style="list-style: none; padding: 0;">
+                                        <li style="font-size: 15px; padding: 4px 0; opacity: 0.8; line-height: 1.6; color: var(--text-on-dark);">Data &amp; encryption</li>
+                                        <li style="font-size: 15px; padding: 4px 0; opacity: 0.8; line-height: 1.6; color: var(--text-on-dark);">Identity &amp; access</li>
+                                        <li style="font-size: 15px; padding: 4px 0; opacity: 0.8; line-height: 1.6; color: var(--text-on-dark);">Application config</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="presenter-tag presenter-quiet" style="position: absolute; bottom: 36px; left: var(--slide-padding); z-index: 10;">
+                    Akyarapu Gireeshma · Public Cloud
+                </div>
+            </section>
+
+            <!-- =====================================================
+                 SLIDE 6 — PRIVATE CLOUD: OVERVIEW [ANIMATED]
+                 ===================================================== -->
+            <section class="slide noise-overlay grid-bg" id="slide-6">
+                <div class="wordmark">MRDU</div>
+                <div class="slide-counter" data-slide="7">07 / 19</div>
+                <div class="slide-inner">
+                    <div class="two-col">
+                        <div class="col-left" style="gap: 24px;">
+                            <div class="section-label reveal">Private Cloud</div>
+                            <h1 class="hero-headline reveal" style="font-size: 82px;">
+                                Private<br><em>Cloud</em>
+                            </h1>
+                            <ul class="bullet-list reveal" style="margin-top: 16px;">
+                                <li>Dedicated infrastructure used exclusively by a single organization</li>
+                                <li>Single-tenant environment with full hardware control</li>
+                                <li>Higher control over network, data, and compliance</li>
+                                <li>Typically higher cost than public cloud alternatives</li>
+                            </ul>
+                            <div class="presenter-tag presenter-prominent reveal" style="margin-top: 16px; align-self: flex-start;">
+                                Presented by Anugu Ruchinitha · 25EU05R0456
+                            </div>
+                        </div>
+                        <div class="col-right">
+                            <div class="anim-private-cloud">
+                                <div class="private-boundary">
+                                    <div class="private-lock">
+                                        <svg width="28" height="28" viewBox="0 0 24 24" class="icon-svg" style="color: rgba(248,113,113,0.5);">
+                                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                                        </svg>
+                                    </div>
+                                    <div class="private-inner-node" style="top: 60px; left: 50px; animation: nodePulse 3s ease-in-out infinite;"></div>
+                                    <div class="private-inner-node" style="top: 60px; right: 50px; animation: nodePulse 3s ease-in-out 0.5s infinite;"></div>
+                                    <div class="private-inner-node" style="bottom: 60px; left: 50%; transform: translateX(-50%); animation: nodePulse 3s ease-in-out 1s infinite;"></div>
+                                    <svg width="280" height="280" viewBox="0 0 280 280" style="position: absolute; inset: 0;">
+                                        <line x1="68" y1="78" x2="212" y2="78" stroke="rgba(255,255,255,0.1)" stroke-width="2" stroke-dasharray="8 6" style="animation: dashMove 2s linear infinite;"/>
+                                        <line x1="68" y1="78" x2="140" y2="200" stroke="rgba(255,255,255,0.1)" stroke-width="2" stroke-dasharray="8 6" style="animation: dashMove 2s linear 0.4s infinite;"/>
+                                        <line x1="212" y1="78" x2="140" y2="200" stroke="rgba(255,255,255,0.1)" stroke-width="2" stroke-dasharray="8 6" style="animation: dashMove 2s linear 0.8s infinite;"/>
+                                        <!-- Internal data -->
+                                        <circle r="3" fill="var(--amber-accent)" opacity="0.7"><animateMotion dur="3s" repeatCount="indefinite" path="M68,78 L212,78 L140,200 Z"/></circle>
+                                    </svg>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- =====================================================
+                 SLIDE 7 — PRIVATE CLOUD: KEY CHARACTERISTICS
+                 ===================================================== -->
+            <section class="slide noise-overlay glow-br" id="slide-7">
+                <div class="wordmark">MRDU</div>
+                <div class="slide-counter" data-slide="8">08 / 19</div>
+                <div class="slide-inner" style="display: flex; flex-direction: column; justify-content: center; gap: 40px;">
+                    <div class="section-label reveal">Private Cloud</div>
+                    <h1 class="hero-headline reveal" style="font-size: 74px;">
+                        Why Organizations<br><em>Choose It</em>
+                    </h1>
+                    <div class="card-row reveal-scale" style="margin-top: 16px;">
+                        <div class="num-card">
+                            <span class="card-number">01</span>
+                            <div class="card-icon">
+                                <svg width="22" height="22" viewBox="0 0 24 24" class="icon-svg" style="color: var(--green-go);">
+                                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                                </svg>
+                            </div>
+                            <div class="card-title">Full Control</div>
+                            <div class="card-desc">Complete control over infrastructure, security policies, and data governance</div>
+                        </div>
+                        <div class="num-card">
+                            <span class="card-number">02</span>
+                            <div class="card-icon">
+                                <svg width="22" height="22" viewBox="0 0 24 24" class="icon-svg" style="color: var(--blue-accent);">
+                                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>
+                                </svg>
+                            </div>
+                            <div class="card-title">Compliance Ready</div>
+                            <div class="card-desc">Customizable to specific regulatory and performance requirements</div>
+                        </div>
+                        <div class="num-card">
+                            <span class="card-number">03</span>
+                            <div class="card-icon">
+                                <svg width="22" height="22" viewBox="0 0 24 24" class="icon-svg" style="color: var(--amber-accent);">
+                                    <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+                                </svg>
+                            </div>
+                            <div class="card-title">Predictable Performance</div>
+                            <div class="card-desc">No resource contention with other tenants — consistent throughput</div>
+                        </div>
+                    </div>
+                    <div class="presenter-tag presenter-quiet reveal" style="align-self: flex-start; margin-top: 8px;">
+                        Anugu Ruchinitha · Private Cloud
+                    </div>
+                </div>
+            </section>
+
+            <!-- =====================================================
+                 SLIDE 8 — PRIVATE CLOUD: USE CASES
+                 ===================================================== -->
+            <section class="slide noise-overlay glow-tl" id="slide-8">
+                <div class="wordmark">MRDU</div>
+                <div class="slide-counter" data-slide="9">09 / 19</div>
+                <div class="slide-inner">
+                    <div class="two-col">
+                        <div class="col-left" style="gap: 24px;">
+                            <div class="section-label reveal">Private Cloud</div>
+                            <h1 class="hero-headline reveal" style="font-size: 74px;">
+                                Where It's<br><em>Used</em>
+                            </h1>
+                            <ul class="bullet-list reveal" style="margin-top: 12px;">
+                                <li>Banking &amp; financial services with strict compliance needs</li>
+                                <li>Healthcare systems handling sensitive patient data</li>
+                                <li>Government and defense infrastructure</li>
+                                <li>Large enterprises with existing on-premises data centers</li>
+                            </ul>
+                        </div>
+                        <div class="col-right" style="flex-direction: column; gap: 16px;">
+                            <div class="icon-row reveal-left" style="flex-direction: column; gap: 16px; align-items: stretch; transition-delay: 0.2s;">
+                                <div class="icon-badge" style="padding: 16px 24px;">
+                                    <svg width="28" height="28" viewBox="0 0 24 24" class="icon-svg" style="color: var(--green-go);"><rect x="2" y="4" width="20" height="16" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/><line x1="12" y1="4" x2="12" y2="10"/></svg>
+                                    <span style="font-size: 20px;">Banking &amp; Finance</span>
+                                </div>
+                                <div class="icon-badge" style="padding: 16px 24px;">
+                                    <svg width="28" height="28" viewBox="0 0 24 24" class="icon-svg" style="color: var(--red-stop);"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                                    <span style="font-size: 20px;">Healthcare</span>
+                                </div>
+                                <div class="icon-badge" style="padding: 16px 24px;">
+                                    <svg width="28" height="28" viewBox="0 0 24 24" class="icon-svg" style="color: var(--blue-accent);"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                                    <span style="font-size: 20px;">Government &amp; Defense</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="presenter-tag presenter-quiet" style="position: absolute; bottom: 36px; left: var(--slide-padding); z-index: 10;">
+                    Anugu Ruchinitha · Private Cloud
+                </div>
+            </section>
+
+            <!-- =====================================================
+                 SLIDE 9 — PRIVATE CLOUD: SECURITY
+                 ===================================================== -->
+            <section class="slide noise-overlay glow-center" id="slide-9">
+                <div class="wordmark">MRDU</div>
+                <div class="slide-counter" data-slide="10">10 / 19</div>
+                <div class="slide-inner">
+                    <div class="two-col">
+                        <div class="col-left" style="gap: 24px;">
+                            <div class="section-label reveal">Private Cloud</div>
+                            <h1 class="hero-headline reveal" style="font-size: 74px;">
+                                The Security<br><em>Advantage</em>
+                            </h1>
+                            <ul class="bullet-list reveal" style="margin-top: 12px;">
+                                <li>Reduced attack surface vs. multi-tenant environments</li>
+                                <li>Stronger perimeter and network access control</li>
+                                <li>Easier to meet strict regulatory and compliance requirements</li>
+                                <li>Still requires strong internal security practices — private ≠ automatically secure</li>
+                            </ul>
+                        </div>
+                        <div class="col-right reveal-scale" style="transition-delay: 0.3s;">
+                            <div style="position: relative; width: 320px; height: 320px;">
+                                <div style="position: absolute; inset: 0; border: 2px dashed rgba(255,255,255,0.08); border-radius: 50%;"></div>
+                                <div style="position: absolute; inset: 30px; border: 2px solid rgba(255,255,255,0.05); border-radius: 50%;"></div>
+                                <div style="position: absolute; inset: 60px; border: 1px solid rgba(255,255,255,0.03); border-radius: 50%;"></div>
+                                <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 80px; height: 80px; background: var(--bg-dark-elevated); border: 2px solid rgba(255,255,255,0.15); border-radius: 16px; display: flex; align-items: center; justify-content: center;">
+                                    <svg width="40" height="40" viewBox="0 0 24 24" class="icon-svg" style="color: var(--green-go);">
+                                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                                    </svg>
+                                </div>
+                                <div style="position: absolute; top: -4px; left: 50%; transform: translateX(-50%); color: var(--red-stop); font-weight: 700; font-size: 20px; animation: dotBlink 2s ease-in-out infinite;">✕</div>
+                                <div style="position: absolute; right: -4px; top: 50%; transform: translateY(-50%); color: var(--red-stop); font-weight: 700; font-size: 20px; animation: dotBlink 2s ease-in-out 0.5s infinite;">✕</div>
+                                <div style="position: absolute; bottom: -4px; left: 50%; transform: translateX(-50%); color: var(--red-stop); font-weight: 700; font-size: 20px; animation: dotBlink 2s ease-in-out 1s infinite;">✕</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="presenter-tag presenter-quiet" style="position: absolute; bottom: 36px; left: var(--slide-padding); z-index: 10;">
+                    Anugu Ruchinitha · Private Cloud
+                </div>
+            </section>
+
+            <!-- =====================================================
+                 SLIDE 10 — HYBRID CLOUD: OVERVIEW [ANIMATED]
+                 ===================================================== -->
+            <section class="slide noise-overlay grid-bg" id="slide-10">
+                <div class="wordmark">MRDU</div>
+                <div class="slide-counter" data-slide="11">11 / 19</div>
+                <div class="slide-inner">
+                    <div class="two-col">
+                        <div class="col-left" style="gap: 24px;">
+                            <div class="section-label reveal">Hybrid Cloud</div>
+                            <h1 class="hero-headline reveal" style="font-size: 82px;">
+                                Hybrid<br><em>Cloud</em>
+                            </h1>
+                            <ul class="bullet-list reveal" style="margin-top: 16px;">
+                                <li>Combines public and private cloud via orchestration and APIs</li>
+                                <li>Designed for workload flexibility across environments</li>
+                                <li>Balances control with on-demand scalability</li>
+                                <li>Increasingly the standard enterprise model</li>
+                            </ul>
+                            <div class="presenter-tag presenter-prominent reveal" style="margin-top: 16px; align-self: flex-start;">
+                                Presented by Anugula Harika · 25EU05R0457
+                            </div>
+                        </div>
+                        <div class="col-right">
+                            <div class="anim-hybrid-cloud">
+                                <!-- Private node -->
+                                <div class="hybrid-node" style="top: 50%; left: 30px; transform: translateY(-50%); background: var(--bg-dark-elevated); border: 2px dashed rgba(255,255,255,0.15); color: var(--text-on-dark-muted); animation: floatY 4s ease-in-out infinite;">
+                                    <svg width="32" height="32" viewBox="0 0 24 24" class="icon-svg" style="color: rgba(255,255,255,0.4); margin-bottom: 8px;">
+                                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                                    </svg>
+                                    Private
+                                </div>
+                                <!-- Public node -->
+                                <div class="hybrid-node" style="top: 50%; right: 30px; transform: translateY(-50%); background: var(--bg-dark-elevated); border: 2px solid rgba(255,255,255,0.15); border-radius: 50%; width: 120px; height: 120px; color: var(--text-on-dark-muted); animation: floatY 4s ease-in-out 1s infinite;">
+                                    <svg width="32" height="32" viewBox="0 0 24 24" class="icon-svg" style="color: rgba(255,255,255,0.4); margin-bottom: 8px;">
+                                        <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/>
+                                    </svg>
+                                    Public
+                                </div>
+                                <!-- Bridge + data packets -->
+                                <svg width="100%" height="100%" style="position: absolute; inset: 0; pointer-events: none;">
+                                    <line x1="160" y1="50%" x2="300" y2="50%" stroke="rgba(255,255,255,0.15)" stroke-width="2" stroke-dasharray="8 6" style="animation: bridgePulse 1.5s linear infinite;"/>
+                                    <!-- Data packets going both ways -->
+                                    <circle r="5" fill="var(--green-go)" opacity="0.9">
+                                        <animateMotion dur="2s" repeatCount="indefinite" path="M160,200 L300,200"/>
+                                    </circle>
+                                    <circle r="4" fill="var(--blue-accent)" opacity="0.7">
+                                        <animateMotion dur="2.5s" repeatCount="indefinite" path="M300,200 L160,200"/>
+                                    </circle>
+                                    <circle r="3" fill="var(--amber-accent)" opacity="0.6">
+                                        <animateMotion dur="3s" repeatCount="indefinite" path="M160,200 L300,200" begin="0.8s"/>
+                                    </circle>
+                                </svg>
+                                <!-- Glow at bridge midpoint -->
+                                <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 16px; height: 16px; border-radius: 50%; background: rgba(52,211,153,0.2); animation: nodePulse 2s ease-in-out infinite;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- =====================================================
+                 SLIDE 11 — HYBRID CLOUD: KEY CHARACTERISTICS
+                 ===================================================== -->
+            <section class="slide noise-overlay glow-tl" id="slide-11">
+                <div class="wordmark">MRDU</div>
+                <div class="slide-counter" data-slide="12">12 / 19</div>
+                <div class="slide-inner" style="display: flex; flex-direction: column; justify-content: center; gap: 40px;">
+                    <div class="section-label reveal">Hybrid Cloud</div>
+                    <h1 class="hero-headline reveal" style="font-size: 74px;">
+                        Why Organizations<br><em>Choose It</em>
+                    </h1>
+                    <div class="card-row reveal-scale" style="margin-top: 16px;">
+                        <div class="num-card">
+                            <span class="card-number">01</span>
+                            <div class="card-icon">
+                                <svg width="22" height="22" viewBox="0 0 24 24" class="icon-svg" style="color: var(--green-go);">
+                                    <polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/>
+                                </svg>
+                            </div>
+                            <div class="card-title">Workload Portability</div>
+                            <div class="card-desc">Move workloads freely between private and public environments</div>
+                        </div>
+                        <div class="num-card">
+                            <span class="card-number">02</span>
+                            <div class="card-icon">
+                                <svg width="22" height="22" viewBox="0 0 24 24" class="icon-svg" style="color: var(--blue-accent);">
+                                    <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+                                </svg>
+                            </div>
+                            <div class="card-title">Cloud Bursting</div>
+                            <div class="card-desc">Keep steady-state workloads private, burst to public for peak demand</div>
+                        </div>
+                        <div class="num-card">
+                            <span class="card-number">03</span>
+                            <div class="card-icon">
+                                <svg width="22" height="22" viewBox="0 0 24 24" class="icon-svg" style="color: var(--amber-accent);">
+                                    <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                                </svg>
+                            </div>
+                            <div class="card-title">Flexibility + Control</div>
+                            <div class="card-desc">Keep sensitive data on-premises while using public cloud for everything else</div>
+                        </div>
+                    </div>
+                    <div class="presenter-tag presenter-quiet reveal" style="align-self: flex-start; margin-top: 8px;">
+                        Anugula Harika · Hybrid Cloud
+                    </div>
+                </div>
+            </section>
+
+            <!-- =====================================================
+                 SLIDE 12 — HYBRID CLOUD: USE CASES
+                 ===================================================== -->
+            <section class="slide noise-overlay glow-br" id="slide-12">
+                <div class="wordmark">MRDU</div>
+                <div class="slide-counter" data-slide="13">13 / 19</div>
+                <div class="slide-inner">
+                    <div class="two-col">
+                        <div class="col-left" style="gap: 24px;">
+                            <div class="section-label reveal">Hybrid Cloud</div>
+                            <h1 class="hero-headline reveal" style="font-size: 74px;">
+                                Where It's<br><em>Used</em>
+                            </h1>
+                            <ul class="bullet-list reveal" style="margin-top: 12px;">
+                                <li>Retail platforms handling seasonal traffic spikes like holiday sales</li>
+                                <li>Enterprises migrating gradually from on-prem to cloud</li>
+                                <li>Disaster recovery — private primary, public backup</li>
+                                <li>Regulated industries keeping data on-premises while modernizing</li>
+                            </ul>
+                        </div>
+                        <div class="col-right" style="flex-direction: column; gap: 16px;">
+                            <div class="icon-row reveal-left" style="flex-direction: column; gap: 16px; align-items: stretch; transition-delay: 0.2s;">
+                                <div class="icon-badge" style="padding: 16px 24px;">
+                                    <svg width="28" height="28" viewBox="0 0 24 24" class="icon-svg" style="color: var(--green-go);"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+                                    <span style="font-size: 20px;">Retail &amp; E-Commerce</span>
+                                </div>
+                                <div class="icon-badge" style="padding: 16px 24px;">
+                                    <svg width="28" height="28" viewBox="0 0 24 24" class="icon-svg" style="color: var(--blue-accent);"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+                                    <span style="font-size: 20px;">Enterprise Migration</span>
+                                </div>
+                                <div class="icon-badge" style="padding: 16px 24px;">
+                                    <svg width="28" height="28" viewBox="0 0 24 24" class="icon-svg" style="color: var(--red-stop);"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                                    <span style="font-size: 20px;">Disaster Recovery</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="presenter-tag presenter-quiet" style="position: absolute; bottom: 36px; left: var(--slide-padding); z-index: 10;">
+                    Anugula Harika · Hybrid Cloud
+                </div>
+            </section>
+
+            <!-- =====================================================
+                 SLIDE 13 — HYBRID CLOUD: SECURITY
+                 ===================================================== -->
+            <section class="slide noise-overlay glow-center" id="slide-13">
+                <div class="wordmark">MRDU</div>
+                <div class="slide-counter" data-slide="14">14 / 19</div>
+                <div class="slide-inner">
+                    <div class="two-col">
+                        <div class="col-left" style="gap: 24px;">
+                            <div class="section-label reveal">Hybrid Cloud</div>
+                            <h1 class="hero-headline reveal" style="font-size: 74px;">
+                                The Security<br><em>Bridge</em>
+                            </h1>
+                            <ul class="bullet-list reveal" style="margin-top: 12px;">
+                                <li>Securing data-in-transit between environments is the core challenge</li>
+                                <li>Consistent identity &amp; access management across both environments</li>
+                                <li>Expanded attack surface where the two environments connect</li>
+                                <li>Requires unified monitoring and policy enforcement across both sides</li>
+                            </ul>
+                        </div>
+                        <div class="col-right reveal-scale" style="transition-delay: 0.3s;">
+                            <div style="position: relative; width: 360px; height: 200px;">
+                                <div style="position: absolute; left: 0; top: 50%; transform: translateY(-50%); width: 120px; height: 120px; background: var(--bg-dark-elevated); border: 2px solid rgba(255,255,255,0.1); border-radius: 16px; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 8px;">
+                                    <svg width="28" height="28" viewBox="0 0 24 24" class="icon-svg" style="color: var(--text-on-dark);"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                                    <span style="font-size: 13px; font-weight: 700; color: var(--text-on-dark-muted);">PRIVATE</span>
+                                </div>
+                                <div style="position: absolute; left: 130px; top: 50%; transform: translateY(-50%); width: 100px; height: 2px; border-top: 2px dashed rgba(255,255,255,0.15);"></div>
+                                <div style="position: absolute; left: 160px; top: 50%; transform: translate(-50%, -50%);">
+                                    <svg width="32" height="32" viewBox="0 0 24 24" class="icon-svg" style="color: var(--green-go); background: var(--bg-dark); padding: 4px; border-radius: 50%;">
+                                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                                    </svg>
+                                </div>
+                                <div style="position: absolute; right: 0; top: 50%; transform: translateY(-50%); width: 120px; height: 120px; background: var(--bg-dark-elevated); border: 2px solid rgba(255,255,255,0.1); border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 8px;">
+                                    <svg width="28" height="28" viewBox="0 0 24 24" class="icon-svg" style="color: var(--text-on-dark);"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>
+                                    <span style="font-size: 13px; font-weight: 700; color: var(--text-on-dark-muted);">PUBLIC</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="presenter-tag presenter-quiet" style="position: absolute; bottom: 36px; left: var(--slide-padding); z-index: 10;">
+                    Anugula Harika · Hybrid Cloud
+                </div>
+            </section>
+
+            <!-- =====================================================
+                 SLIDE 14 — COMMUNITY CLOUD: OVERVIEW [ANIMATED]
+                 ===================================================== -->
+            <section class="slide noise-overlay grid-bg" id="slide-14">
+                <div class="wordmark">MRDU</div>
+                <div class="slide-counter" data-slide="15">15 / 19</div>
+                <div class="slide-inner">
+                    <div class="two-col">
+                        <div class="col-left" style="gap: 24px;">
+                            <div class="section-label reveal">Community Cloud</div>
+                            <h1 class="hero-headline reveal" style="font-size: 82px;">
+                                Community<br><em>Cloud</em>
+                            </h1>
+                            <ul class="bullet-list reveal" style="margin-top: 16px;">
+                                <li>Shared infrastructure for organizations with common compliance or security needs</li>
+                                <li>Jointly managed and funded by participating member organizations</li>
+                                <li>Sits between private (single-tenant) and public (open-tenant) models</li>
+                                <li>Access limited to member organizations only</li>
+                            </ul>
+                            <div class="presenter-tag presenter-prominent reveal" style="margin-top: 16px; align-self: flex-start;">
+                                Presented by Arala Ruthvika · 25EU05R0458
+                            </div>
+                        </div>
+                        <div class="col-right">
+                            <div class="anim-community-cloud">
+                                <svg width="400" height="400" viewBox="0 0 400 400" style="position: absolute; inset: 0;">
+                                    <line x1="100" y1="120" x2="200" y2="200" stroke="rgba(255,255,255,0.15)" stroke-width="2" stroke-dasharray="8 6" style="animation: dashMove 2s linear infinite;"/>
+                                    <line x1="300" y1="120" x2="200" y2="200" stroke="rgba(255,255,255,0.15)" stroke-width="2" stroke-dasharray="8 6" style="animation: dashMove 2s linear 0.3s infinite;"/>
+                                    <line x1="100" y1="280" x2="200" y2="200" stroke="rgba(255,255,255,0.15)" stroke-width="2" stroke-dasharray="8 6" style="animation: dashMove 2s linear 0.6s infinite;"/>
+                                    <line x1="300" y1="280" x2="200" y2="200" stroke="rgba(255,255,255,0.15)" stroke-width="2" stroke-dasharray="8 6" style="animation: dashMove 2s linear 0.9s infinite;"/>
+                                    <!-- Mesh connections between members -->
+                                    <line x1="100" y1="120" x2="300" y2="120" stroke="rgba(255,255,255,0.04)" stroke-width="1"/>
+                                    <line x1="100" y1="280" x2="300" y2="280" stroke="rgba(255,255,255,0.04)" stroke-width="1"/>
+                                    <line x1="100" y1="120" x2="100" y2="280" stroke="rgba(255,255,255,0.04)" stroke-width="1"/>
+                                    <line x1="300" y1="120" x2="300" y2="280" stroke="rgba(255,255,255,0.04)" stroke-width="1"/>
+                                    <!-- Travelling data between members and hub -->
+                                    <circle r="3" fill="var(--green-go)" opacity="0.8"><animateMotion dur="2s" repeatCount="indefinite" path="M100,120 L200,200"/></circle>
+                                    <circle r="3" fill="var(--blue-accent)" opacity="0.7"><animateMotion dur="2.3s" repeatCount="indefinite" path="M300,120 L200,200"/></circle>
+                                    <circle r="3" fill="var(--amber-accent)" opacity="0.7"><animateMotion dur="2.6s" repeatCount="indefinite" path="M100,280 L200,200"/></circle>
+                                    <circle r="3" fill="var(--green-go)" opacity="0.8"><animateMotion dur="2.8s" repeatCount="indefinite" path="M300,280 L200,200"/></circle>
+                                </svg>
+                                <!-- Member org nodes -->
+                                <div class="client-node" style="top: 102px; left: 82px; animation: orbitPulse 2.5s ease-in-out infinite; border-color: rgba(52,211,153,0.3);"></div>
+                                <div class="client-node" style="top: 102px; right: 82px; animation: orbitPulse 2.5s ease-in-out 0.5s infinite; border-color: rgba(96,165,250,0.3);"></div>
+                                <div class="client-node" style="bottom: 102px; left: 82px; animation: orbitPulse 2.5s ease-in-out 1s infinite; border-color: rgba(251,191,36,0.3);"></div>
+                                <div class="client-node" style="bottom: 102px; right: 82px; animation: orbitPulse 2.5s ease-in-out 1.5s infinite; border-color: rgba(52,211,153,0.3);"></div>
+                                <!-- Central hub -->
+                                <div class="central-cloud" style="width: 80px; height: 80px; border-color: rgba(255,255,255,0.2); animation: nodeGlow 3s ease-in-out infinite;">
+                                    <svg width="32" height="32" viewBox="0 0 24 24" class="icon-svg" style="color: var(--text-on-dark-muted);">
+                                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                                    </svg>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- =====================================================
+                 SLIDE 15 — COMMUNITY CLOUD: KEY CHARACTERISTICS
+                 ===================================================== -->
+            <section class="slide noise-overlay glow-br" id="slide-15">
+                <div class="wordmark">MRDU</div>
+                <div class="slide-counter" data-slide="16">16 / 19</div>
+                <div class="slide-inner" style="display: flex; flex-direction: column; justify-content: center; gap: 40px;">
+                    <div class="section-label reveal">Community Cloud</div>
+                    <h1 class="hero-headline reveal" style="font-size: 74px;">
+                        Why Organizations<br><em>Choose It</em>
+                    </h1>
+                    <div class="card-row reveal-scale" style="margin-top: 16px;">
+                        <div class="num-card">
+                            <span class="card-number">01</span>
+                            <div class="card-icon">
+                                <svg width="22" height="22" viewBox="0 0 24 24" class="icon-svg" style="color: var(--green-go);">
+                                    <line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+                                </svg>
+                            </div>
+                            <div class="card-title">Shared Cost</div>
+                            <div class="card-desc">Costs divided among members — cheaper than private, more tailored than public</div>
+                        </div>
+                        <div class="num-card">
+                            <span class="card-number">02</span>
+                            <div class="card-icon">
+                                <svg width="22" height="22" viewBox="0 0 24 24" class="icon-svg" style="color: var(--blue-accent);">
+                                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                                </svg>
+                            </div>
+                            <div class="card-title">Shared Governance</div>
+                            <div class="card-desc">Common compliance standards with joint oversight and decision-making</div>
+                        </div>
+                        <div class="num-card">
+                            <span class="card-number">03</span>
+                            <div class="card-icon">
+                                <svg width="22" height="22" viewBox="0 0 24 24" class="icon-svg" style="color: var(--amber-accent);">
+                                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>
+                                </svg>
+                            </div>
+                            <div class="card-title">Common Need</div>
+                            <div class="card-desc">Built around a shared regulatory or operational requirement across members</div>
+                        </div>
+                    </div>
+                    <div class="presenter-tag presenter-quiet reveal" style="align-self: flex-start; margin-top: 8px;">
+                        Arala Ruthvika · Community Cloud
+                    </div>
+                </div>
+            </section>
+
+            <!-- =====================================================
+                 SLIDE 16 — COMMUNITY CLOUD: USE CASES
+                 ===================================================== -->
+            <section class="slide noise-overlay glow-tl" id="slide-16">
+                <div class="wordmark">MRDU</div>
+                <div class="slide-counter" data-slide="17">17 / 19</div>
+                <div class="slide-inner">
+                    <div class="two-col">
+                        <div class="col-left" style="gap: 24px;">
+                            <div class="section-label reveal">Community Cloud</div>
+                            <h1 class="hero-headline reveal" style="font-size: 74px;">
+                                Where It's<br><em>Used</em>
+                            </h1>
+                            <ul class="bullet-list reveal" style="margin-top: 12px;">
+                                <li>Government agencies sharing a common compliance-grade cloud</li>
+                                <li>Healthcare consortiums sharing patient-data infrastructure</li>
+                                <li>Research &amp; academic institution collaborations</li>
+                                <li>Financial industry consortiums with shared regulatory requirements</li>
+                            </ul>
+                        </div>
+                        <div class="col-right" style="flex-direction: column; gap: 16px;">
+                            <div class="icon-row reveal-left" style="flex-direction: column; gap: 16px; align-items: stretch; transition-delay: 0.2s;">
+                                <div class="icon-badge" style="padding: 16px 24px;">
+                                    <svg width="28" height="28" viewBox="0 0 24 24" class="icon-svg" style="color: var(--blue-accent);"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                                    <span style="font-size: 20px;">Government Agencies</span>
+                                </div>
+                                <div class="icon-badge" style="padding: 16px 24px;">
+                                    <svg width="28" height="28" viewBox="0 0 24 24" class="icon-svg" style="color: var(--red-stop);"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                                    <span style="font-size: 20px;">Healthcare Consortiums</span>
+                                </div>
+                                <div class="icon-badge" style="padding: 16px 24px;">
+                                    <svg width="28" height="28" viewBox="0 0 24 24" class="icon-svg" style="color: var(--green-go);"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+                                    <span style="font-size: 20px;">Academic Research</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="presenter-tag presenter-quiet" style="position: absolute; bottom: 36px; left: var(--slide-padding); z-index: 10;">
+                    Arala Ruthvika · Community Cloud
+                </div>
+            </section>
+
+            <!-- =====================================================
+                 SLIDE 17 — COMMUNITY CLOUD: SECURITY
+                 ===================================================== -->
+            <section class="slide noise-overlay glow-center" id="slide-17">
+                <div class="wordmark">MRDU</div>
+                <div class="slide-counter" data-slide="18">18 / 19</div>
+                <div class="slide-inner">
+                    <div class="two-col">
+                        <div class="col-left" style="gap: 24px;">
+                            <div class="section-label reveal">Community Cloud</div>
+                            <h1 class="hero-headline reveal" style="font-size: 74px;">
+                                Shared Trust,<br><em>Shared Risk</em>
+                            </h1>
+                            <ul class="bullet-list reveal" style="margin-top: 12px;">
+                                <li>Security depends on consistent policy enforcement across all member organizations</li>
+                                <li>A weak link in one member's practices can expose the whole community</li>
+                                <li>Needs clear shared governance and access-control agreements</li>
+                                <li>Benefits from collective compliance auditing across all members</li>
+                            </ul>
+                        </div>
+                        <div class="col-right reveal-scale" style="transition-delay: 0.3s;">
+                            <div style="position: relative; width: 320px; height: 280px;">
+                                <!-- Shield center -->
+                                <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 64px; height: 64px; background: var(--bg-dark-elevated); border: 2px solid rgba(255,255,255,0.15); border-radius: 14px; display: flex; align-items: center; justify-content: center;">
+                                    <svg width="32" height="32" viewBox="0 0 24 24" class="icon-svg" style="color: var(--green-go);">
+                                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                                    </svg>
+                                </div>
+                                <!-- Member circles -->
+                                <div style="position: absolute; top: 20px; left: 50%; transform: translateX(-50%); width: 44px; height: 44px; border-radius: 50%; background: var(--bg-dark-card); border: 2px solid rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: center;">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" class="icon-svg" style="color: var(--text-on-dark-muted);"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                                </div>
+                                <div style="position: absolute; top: 50%; left: 20px; transform: translateY(-50%); width: 44px; height: 44px; border-radius: 50%; background: var(--bg-dark-card); border: 2px solid rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: center;">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" class="icon-svg" style="color: var(--text-on-dark-muted);"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                                </div>
+                                <div style="position: absolute; top: 50%; right: 20px; transform: translateY(-50%); width: 44px; height: 44px; border-radius: 50%; background: var(--bg-dark-card); border: 2px solid rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: center;">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" class="icon-svg" style="color: var(--text-on-dark-muted);"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                                </div>
+                                <div style="position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); width: 44px; height: 44px; border-radius: 50%; background: var(--bg-dark-card); border: 2px solid rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: center;">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" class="icon-svg" style="color: var(--text-on-dark-muted);"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                                </div>
+                                <!-- Connection lines -->
+                                <svg width="320" height="280" style="position: absolute; inset: 0; pointer-events: none;">
+                                    <line x1="160" y1="64" x2="160" y2="108" stroke="rgba(255,255,255,0.08)" stroke-width="1.5" stroke-dasharray="4 4"/>
+                                    <line x1="64" y1="140" x2="128" y2="140" stroke="rgba(255,255,255,0.08)" stroke-width="1.5" stroke-dasharray="4 4"/>
+                                    <line x1="192" y1="140" x2="256" y2="140" stroke="rgba(255,255,255,0.08)" stroke-width="1.5" stroke-dasharray="4 4"/>
+                                    <line x1="160" y1="172" x2="160" y2="216" stroke="rgba(255,255,255,0.08)" stroke-width="1.5" stroke-dasharray="4 4"/>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="presenter-tag presenter-quiet" style="position: absolute; bottom: 36px; left: var(--slide-padding); z-index: 10;">
+                    Arala Ruthvika · Community Cloud
+                </div>
+            </section>
+
+            <!-- =====================================================
+                 SLIDE 18 — THANK YOU
+                 ===================================================== -->
+            <section class="slide noise-overlay grid-bg" id="slide-18">
+                <div class="wordmark">MRDU</div>
+                <div class="slide-counter" data-slide="19">19 / 19</div>
+                <div class="particle" style="top:15%;left:20%;animation:particleFloat1 7s ease-in-out infinite;"></div>
+                <div class="particle" style="top:70%;left:75%;animation:particleFloat2 9s ease-in-out 1s infinite;"></div>
+                <div class="particle" style="top:30%;left:60%;animation:particleFloat3 6s ease-in-out 0.5s infinite;"></div>
+                <div class="particle" style="top:80%;left:30%;animation:particleFloat1 8s ease-in-out 2s infinite;"></div>
+                <div class="slide-inner">
+                    <div class="thankyou-center">
+                        <h1 class="hero-headline reveal-blur" style="font-size: 120px; margin-bottom: 32px;">
+                            Thank <em>You.</em>
+                        </h1>
+                        <p class="sub-headline reveal" style="color: var(--text-on-dark-muted); margin-bottom: 8px; transition-delay: 0.3s;">
+                            Cloud Cybersecurity — Cloud Deployment Models
+                        </p>
+                        <p class="reveal" style="color: var(--text-on-dark-muted); font-size: 18px; letter-spacing: 0.1em; margin-bottom: 40px; transition-delay: 0.5s;">
+                            MRDU · CSE-F
+                        </p>
+                        <div class="reveal" style="display: flex; gap: 32px; color: var(--text-on-dark-muted); font-size: 15px; opacity: 0.6; transition-delay: 0.7s;">
+                            <span>Akyarapu Gireeshma · 25EU05R0455</span>
+                            <span>Anugu Ruchinitha · 25EU05R0456</span>
+                            <span>Anugula Harika · 25EU05R0457</span>
+                            <span>Arala Ruthvika · 25EU05R0458</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- ===========================================
+             NAVIGATION ARROWS (bottom-center)
+             =========================================== -->
+        <div class="deck-nav" id="deckNav">
+            <button class="nav-btn" id="navPrev" aria-label="Previous slide">←</button>
+            <button class="nav-btn" id="navNext" aria-label="Next slide">→</button>
+        </div>
+    </div>
+
+    <script>
+        /* ===========================================
+           SLIDE PRESENTATION CONTROLLER
+           =========================================== */
+        class SlidePresentation {
+            constructor() {
+                this.slides = document.querySelectorAll('.slide');
+                this.currentSlide = 0;
+                this.totalSlides = this.slides.length;
+                this.stage = document.getElementById('deckStage');
+                this.navPrev = document.getElementById('navPrev');
+                this.navNext = document.getElementById('navNext');
+
+                this.setupStageScale();
+                this.setupKeyboardNav();
+                this.setupClickNav();
+                this.setupTouchNav();
+                this.showSlide(0);
+            }
+
+            setupStageScale() {
+                const scale = () => {
+                    const factor = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+                    const x = (window.innerWidth - 1920 * factor) / 2;
+                    const y = (window.innerHeight - 1080 * factor) / 2;
+                    this.stage.style.transform = `translate(${x}px, ${y}px) scale(${factor})`;
+                };
+                scale();
+                window.addEventListener('resize', scale);
+            }
+
+            setupKeyboardNav() {
+                document.addEventListener('keydown', (e) => {
+                    if (e.target.getAttribute && e.target.getAttribute('contenteditable')) return;
+                    switch (e.key) {
+                        case 'ArrowRight': case 'ArrowDown': case ' ': case 'PageDown':
+                            e.preventDefault(); this.next(); break;
+                        case 'ArrowLeft': case 'ArrowUp': case 'PageUp':
+                            e.preventDefault(); this.prev(); break;
+                        case 'Home': e.preventDefault(); this.showSlide(0); break;
+                        case 'End': e.preventDefault(); this.showSlide(this.totalSlides - 1); break;
+                    }
+                });
+            }
+
+            setupClickNav() {
+                this.navPrev.addEventListener('click', () => this.prev());
+                this.navNext.addEventListener('click', () => this.next());
+            }
+
+            setupTouchNav() {
+                let startX = 0, startY = 0;
+                document.addEventListener('touchstart', (e) => {
+                    startX = e.touches[0].clientX;
+                    startY = e.touches[0].clientY;
+                }, { passive: true });
+                document.addEventListener('touchend', (e) => {
+                    const dx = e.changedTouches[0].clientX - startX;
+                    const dy = e.changedTouches[0].clientY - startY;
+                    if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 50) {
+                        dx < 0 ? this.next() : this.prev();
+                    }
+                }, { passive: true });
+            }
+
+            showSlide(index) {
+                this.currentSlide = Math.max(0, Math.min(index, this.totalSlides - 1));
+                this.slides.forEach((slide, i) => {
+                    const isActive = i === this.currentSlide;
+                    slide.classList.toggle('active', isActive);
+                    slide.classList.toggle('visible', isActive);
+                });
+            }
+
+            next() { this.showSlide(this.currentSlide + 1); }
+            prev() { this.showSlide(this.currentSlide - 1); }
+        }
+
+        const deck = new SlidePresentation();
+    </script>
+</body>
+</html>
